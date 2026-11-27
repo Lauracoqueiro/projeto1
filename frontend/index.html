@@ -3,53 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Helpdesk IA - Triagem Inteligente</title>
+    <title>Central de Serviços de TI — Helpdesk IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Lado Esquerdo: Formulário -->
-        <div class="panel left-panel">
-            <div class="header">
-                <h1>Novo Chamado</h1>
-                <p>Descreva seu problema e nossa IA fará a triagem inicial.</p>
-            </div>
-
-            <form id="ticket-form">
-                <div class="form-group">
-                    <label for="ticket-description">Descrição do Problema:</label>
-                    <textarea
-                        id="ticket-description"
-                        rows="6"
-                        placeholder="Ex: Não consigo acessar meu email desde hoje de manhã. O sistema diz senha incorreta."
-                        required
-                    ></textarea>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
                 </div>
-                <button type="submit" class="btn primary-btn">Enviar Chamado</button>
-            </form>
-
-            <div id="loading" class="hidden">
-                <div class="spinner"></div>
-                <p>A IA está analisando seu chamado...</p>
+                <div>
+                    <h1 class="brand-title">Central de Serviços de TI</h1>
+                    <p class="brand-subtitle">Helpdesk IA • Triagem e Priorização Inteligente</p>
+                </div>
             </div>
-
-            <div id="result-container" class="result-box">
-                <div id="result-content"></div>
-            </div>
-        </div>
-
-        <!-- Lado Direito: Dashboard/Feed -->
-        <div class="panel right-panel">
-            <div class="header flex-between">
-                <h2>Chamados Recentes</h2>
-                <button id="load-tickets-btn" class="btn secondary-btn">Atualizar</button>
-            </div>
-
-            <div id="tickets-feed" class="feed-container">
-                <p>Carregando chamados...</p>
+            <div class="topbar-status">
+                <span id="api-status-badge" class="status-pill status-connecting" title="Status da conexão com a API">
+                    <span class="status-dot"></span>
+                    <span id="api-status-text">Conectando...</span>
+                </span>
             </div>
         </div>
-    </div>
+    </header>
+
+    <main class="main-wrapper">
+        <!-- Dashboard de Indicadores (KPIs) -->
+        <section class="kpi-grid" aria-label="Indicadores de Chamados">
+            <article class="kpi-card kpi-total">
+                <div class="kpi-header">
+                    <span class="kpi-label">Total de Chamados</span>
+                    <span class="kpi-icon" aria-hidden="true">📋</span>
+                </div>
+                <strong id="kpi-total-value" class="kpi-value">0</strong>
+                <span class="kpi-sub">Na fila carregada</span>
+            </article>
+
+            <article class="kpi-card kpi-critical">
+                <div class="kpi-header">
+                    <span class="kpi-label">Críticos / Urgentes</span>
+                    <span class="kpi-icon" aria-hidden="true">🚨</span>
+                </div>
+                <strong id="kpi-critical-value" class="kpi-value">0</strong>
+                <span class="kpi-sub">Atenção imediata</span>
+            </article>
+
+            <article class="kpi-card kpi-amber">
+                <div class="kpi-header">
+                    <span class="kpi-label">Prioridade Média / Alta</span>
+                    <span class="kpi-icon" aria-hidden="true">⚡</span>
+                </div>
+                <strong id="kpi-amber-value" class="kpi-value">0</strong>
+                <span class="kpi-sub">Fila operacional</span>
+            </article>
+
+            <article class="kpi-card kpi-low">
+                <div class="kpi-header">
+                    <span class="kpi-label">Baixa Prioridade</span>
+                    <span class="kpi-icon" aria-hidden="true">✅</span>
+                </div>
+                <strong id="kpi-low-value" class="kpi-value">0</strong>
+                <span class="kpi-sub">Atendimento padrão</span>
+            </article>
+        </section>
+
+        <!-- Área Principal: Formulário + Fila de Chamados -->
+        <div class="workspace-grid">
+            <!-- Painel Esquerdo: Abertura de Chamado -->
+            <section class="panel form-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Novo Chamado</h2>
+                        <p>Descreva o incidente ou solicitação para triagem automática via IA.</p>
+                    </div>
+                </div>
+
+                <div class="quick-examples">
+                    <span class="quick-label">Exemplos rápidos:</span>
+                    <div class="chips-group">
+                        <button type="button" class="chip-btn" data-template="Não consigo fazer login no sistema corporativo nem no e-mail. Aparece erro de senha incorreta mesmo após tentar redefinir.">Erro de login / senha</button>
+                        <button type="button" class="chip-btn" data-template="A rede Wi-Fi e a internet cabeada do 2º andar caíram completamente, impedindo toda a equipe de trabalhar.">Rede / Wi-Fi fora do ar</button>
+                        <button type="button" class="chip-btn" data-template="O sistema ERP está travando ao tentar emitir notas fiscais e apresenta erro de tempo limite no banco de dados.">Sistema ERP travando</button>
+                        <button type="button" class="chip-btn" data-template="Solicito um novo headset USB e mouse ergonômico para um colaborador que inicia na segunda-feira.">Solicitação de equipamento</button>
+                    </div>
+                </div>
+
+                <form id="ticket-form">
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="ticket-description">Descrição do Problema</label>
+                            <span id="char-count" class="char-counter">0 caracteres</span>
+                        </div>
+                        <textarea
+                            id="ticket-description"
+                            rows="6"
+                            placeholder="Ex: Não consigo acessar meu e-mail desde hoje de manhã. O sistema informa senha incorreta."
+                            required
+                        ></textarea>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn primary-btn">
+                        <span class="btn-spinner hidden" id="submit-spinner" aria-hidden="true"></span>
+                        <span id="submit-btn-text">Enviar Chamado</span>
+                    </button>
+                </form>
+
+                <div id="loading" class="loading-box hidden">
+                    <div class="spinner"></div>
+                    <p>A IA está analisando e classificando seu chamado...</p>
+                </div>
+
+                <div id="result-container" class="result-box">
+                    <div id="result-content"></div>
+                </div>
+            </section>
+
+            <!-- Painel Direito: Fila de Chamados Recentes -->
+            <section class="panel queue-panel">
+                <div class="panel-header flex-between">
+                    <div>
+                        <div class="title-with-count">
+                            <h2>Chamados Recentes</h2>
+                            <span id="filtered-count" class="count-pill">0</span>
+                        </div>
+                        <p>Ordenados por criticidade e ordem de chegada.</p>
+                    </div>
+                    <button id="load-tickets-btn" class="btn secondary-btn" type="button">Atualizar</button>
+                </div>
+
+                <!-- Barra de Busca e Filtros -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input
+                            type="search"
+                            id="search-input"
+                            placeholder="Buscar na descrição ou justificativa da IA..."
+                            aria-label="Buscar chamados"
+                        >
+                    </div>
+
+                    <div class="filters-row">
+                        <div class="priority-filters" role="group" aria-label="Filtrar por prioridade">
+                            <button type="button" class="filter-pill active" data-priority="todos">Todos</button>
+                            <button type="button" class="filter-pill" data-priority="critica">Crítica</button>
+                            <button type="button" class="filter-pill" data-priority="alta">Alta</button>
+                            <button type="button" class="filter-pill" data-priority="media">Média</button>
+                            <button type="button" class="filter-pill" data-priority="baixa">Baixa</button>
+                        </div>
+
+                        <div class="select-and-toggle">
+                            <select id="category-filter" aria-label="Filtrar por categoria">
+                                <option value="todas">Todas as categorias</option>
+                            </select>
+
+                            <label class="toggle-resolved">
+                                <input type="checkbox" id="hide-resolved-toggle">
+                                <span>Ocultar atendidos</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tickets-feed" class="feed-container">
+                    <p class="empty-state">Carregando chamados...</p>
+                </div>
+            </section>
+        </div>
+    </main>
 
     <script src="app.js"></script>
 </body>
