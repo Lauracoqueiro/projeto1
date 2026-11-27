@@ -91,7 +91,8 @@ def fallback_smart_triage(descricao: str):
     return {
         "categoria": categoria,
         "prioridade": prioridade,
-        "justificativa": justificativa
+        "justificativa": justificativa,
+        "descricao_tecnica": descricao
     }
 
 def _call_gemini_rest(api_key: str, model_name: str, prompt: str):
@@ -124,8 +125,10 @@ def analyze_ticket_with_gemini(descricao: str):
         return fallback_smart_triage(descricao)
 
     prompt = f"""
-    Você é um assistente de triagem de chamados de suporte (helpdesk).
-    Analise a seguinte descrição de chamado e classifique a 'categoria' e a 'prioridade'.
+    Você é um assistente de triagem de chamados de suporte (Service Desk / ITIL).
+    Analise a seguinte descrição informal de chamado e faça:
+    1. Classifique a 'categoria' e a 'prioridade'.
+    2. Reescreva a mensagem informal do usuário no campo 'descricao_tecnica' em uma descrição técnica, clara e objetiva para a equipe de TI, usando terminologia padrão de Service Desk/ITIL (por exemplo: "meu pc não liga e tenho reunião" -> "Estação de trabalho inoperante (falha de inicialização/energia) com impacto crítico em atividade agendada").
 
     Prioridades possíveis:
     - Crítica (sistema offline/fora do ar, vendas paradas, queda geral de rede, servidor caiu)
@@ -141,7 +144,8 @@ def analyze_ticket_with_gemini(descricao: str):
     {{
         "categoria": "Nome da Categoria",
         "prioridade": "Nível de Prioridade",
-        "justificativa": "Breve justificativa de 1 frase em português para a classificação"
+        "justificativa": "Breve justificativa de 1 frase em português para a classificação",
+        "descricao_tecnica": "Descrição técnica padronizada em linguagem de Service Desk/ITIL"
     }}
     """
 
@@ -169,11 +173,12 @@ def analyze_ticket_with_gemini(descricao: str):
 def create_chamado(chamado: ChamadoRequest):
     # 1. Analyze with Gemini (or smart fallback)
     analysis_result = analyze_ticket_with_gemini(chamado.descricao)
+    descricao_tecnica = (analysis_result.get("descricao_tecnica") or "").strip() or chamado.descricao
 
-    # 2. Save to database
+    # 2. Save to database (fallback para o texto original caso a IA falhe)
     try:
         saved_ticket = save_chamado(
-            descricao=chamado.descricao,
+            descricao=descricao_tecnica,
             categoria=analysis_result.get("categoria", "Outros"),
             prioridade=analysis_result.get("prioridade", "Média"),
             justificativa=analysis_result.get("justificativa", "Sem justificativa")

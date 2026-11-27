@@ -342,6 +342,12 @@ label {
     color: var(--text-muted);
 }
 
+.ai-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.45rem;
+}
+
 textarea {
     width: 100%;
     padding: 0.85rem 1rem;
@@ -734,10 +740,11 @@ textarea:focus {
 }
 
 .feed-desc {
-    font-size: 0.92rem;
+    font-size: 0.96rem;
+    font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 0.65rem;
-    line-height: 1.5;
+    line-height: 1.45;
 }
 
 .feed-justification {

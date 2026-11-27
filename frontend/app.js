@@ -200,6 +200,7 @@ function displayResult(data) {
     resultDiv.innerHTML = `
         <div class="result-card" style="border-left-color: ${priorityInfo.color}">
             <h3>Resultado da Triagem</h3>
+            <p><strong>Descrição Técnica:</strong> ${escapeHtml(data.descricao || '')}</p>
             <p><strong>Categoria:</strong> <span class="badge badge-category">${escapeHtml(data.categoria || 'Outros')}</span></p>
             <p><strong>Prioridade:</strong> <span class="badge ${priorityInfo.badgeClass}">${escapeHtml(data.prioridade || 'Média')}</span></p>
             <p><strong>Justificativa da IA:</strong> ${escapeHtml(data.justificativa || 'Sem justificativa informada.')}</p>
@@ -444,7 +445,7 @@ function displayTicketsFeed(tickets, highlightId = null) {
         card.style.borderLeftColor = priorityInfo.color;
 
         const justificationHtml = ticket.justificativa
-            ? `<div class="feed-justification"><strong>Análise da IA:</strong> ${escapeHtml(ticket.justificativa)}</div>`
+            ? `<div class="feed-justification"><strong>Diagnóstico / Justificativa da IA:</strong> ${escapeHtml(ticket.justificativa)}</div>`
             : '';
 
         card.innerHTML = `
@@ -459,7 +460,7 @@ function displayTicketsFeed(tickets, highlightId = null) {
                     ${isResolved ? '<span class="badge badge-resolved">Atendido</span>' : ''}
                 </div>
             </div>
-            <p class="feed-desc">${escapeHtml(ticket.descricao || '')}</p>
+            <h3 class="feed-desc">${escapeHtml(ticket.descricao || '')}</h3>
             ${justificationHtml}
             <div class="feed-actions">
                 <button type="button" class="action-btn copy-btn">Copiar Resumo</button>
